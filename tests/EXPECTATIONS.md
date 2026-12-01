@@ -970,8 +970,9 @@ This file was written by an agent.
 `tests/vm/expectations/29-welcome.sh`
 
 247. **E-29-01** On first launch, Welcome opens beside the persistent Notes
-     tab. It introduces Files, Notes, Skills, Memory, Hooks and MCP, with
-     keyboard-accessible entries and real help available offline.
+     tab. It introduces Files and Notes, with keyboard-accessible entries and
+     real help available offline. Skills, Memory, Hooks, and MCP are no longer
+     shipped in FileBlade (they live in YAI).
 248. **E-29-02** Opening a core entry selects its existing blade or adds it
      once. It requires no companion installation, registry or shell restart.
      The old welcomeInstall IPC reports "built-in" and starts no installer.

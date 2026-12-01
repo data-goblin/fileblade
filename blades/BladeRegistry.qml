@@ -21,26 +21,9 @@ QtObject {
   property int revision: 0
   property var fileModules: ({})
   property var catalogProviders: []
-  readonly property var coreModules: ["skills", "memory", "hooks", "mcp"]
-  readonly property var moduleAliases: ({
-    "data-goblin.fileblade-skills/skills": "skills",
-    "data-goblin.fileblade-memory/memory": "memory",
-    "data-goblin.fileblade-hooks/hooks": "hooks",
-    "data-goblin.fileblade-mcp/mcp": "mcp",
-    "kurt.agent-skills/skills": "skills",
-    "kurt.agent-memory/memory": "memory",
-    "kurt.agent-hooks/hooks": "hooks",
-    "kurt.agent-mcp/mcp": "mcp"
-  })
-  readonly property var builtinProviders: {
-    var rows = []
-    for (var i = 0; i < coreModules.length; i++) {
-      var found = fileModules[coreModules[i]]
-      if (found && found.source === "builtin" && found.providerState === "owned" && found.compatible)
-        rows.push({ id: found.providerId, dir: found.sourceDir, entry: found.providerEntry })
-    }
-    return rows
-  }
+  readonly property var coreModules: []
+  readonly property var moduleAliases: ({})
+  readonly property var builtinProviders: []
   readonly property int maximumModules: 128
   readonly property int maximumIdLength: 128
   readonly property int maximumTextLength: 512

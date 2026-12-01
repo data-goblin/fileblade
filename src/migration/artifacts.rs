@@ -98,26 +98,85 @@ fn validate_payloads(records: Vec<Value>) -> AppResult<()> {
     Ok(())
 }
 
+fn hex64(value: Option<&Value>) -> bool {
+    value
+        .and_then(Value::as_str)
+        .is_some_and(|text| text.len() == 64 && text.bytes().all(|byte| byte.is_ascii_hexdigit()))
+}
+
 fn validated_payload(record: &Value) -> Result<(), ()> {
-    use crate::core_modules::mcp::{parsers, records as mcp_records};
     let module = record.get("module").and_then(Value::as_str).ok_or(())?;
-    let encoded = serde_json::to_vec(record.get("payload").ok_or(())?).map_err(|_| ())?;
-    let payload = parsers::parse_json(&encoded).map_err(|_| ())?.to_json();
+    let payload = record.get("payload").and_then(Value::as_object).ok_or(())?;
     let kind = payload
         .get("kind")
         .and_then(Value::as_str)
         .unwrap_or_default();
     match (module, kind) {
         ("hooks", _) => {
-            let entries = payload.as_object().ok_or(())?;
-            crate::core_modules::hooks::records::validate_record(entries).map_err(|_| ())
+            let fields = payload.get("fields").and_then(Value::as_object).ok_or(())?;
+            if payload.get("format").and_then(Value::as_u64) != Some(2)
+                || !payload.get("agent").is_some_and(Value::is_string)
+                || !payload.get("event").is_some_and(Value::is_string)
+                || !payload.get("source").is_some_and(Value::is_string)
+                || !payload.get("target").is_some_and(Value::is_string)
+                || !payload.get("entry").is_some_and(Value::is_object)
+                || fields.contains_key("hooks")
+                || !payload.get("index").and_then(Value::as_u64).is_some()
+                || !payload.get("group").is_some_and(Value::is_string)
+                || !payload.get("grouped").is_some_and(Value::is_boolean)
+                || !payload.get("removedGroup").is_some_and(Value::is_boolean)
+                || !hex64(payload.get("before"))
+                || !hex64(payload.get("after"))
+            {
+                return Err(());
+            }
+            Ok(())
         }
-        ("mcp", "json") => mcp_records::validate_json_record(&payload)
-            .map(|_| ())
-            .map_err(|_| ()),
-        ("mcp", "toml") => mcp_records::validate_toml_record(&payload)
-            .map(|_| ())
-            .map_err(|_| ()),
+        ("mcp", "json") => {
+            let container = payload
+                .get("container")
+                .and_then(Value::as_array)
+                .ok_or(())?;
+            let valid_container = matches!(
+                container
+                    .iter()
+                    .map(Value::as_str)
+                    .collect::<Option<Vec<_>>>()
+                    .as_deref(),
+                Some(["mcpServers"] | ["mcp"] | ["servers"] | ["mcp_servers"])
+            );
+            if payload.get("format").and_then(Value::as_u64) != Some(2)
+                || !valid_container
+                || !payload
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .is_some_and(|s| !s.is_empty())
+                || !payload.get("raw").is_some_and(Value::is_object)
+                || !payload.get("position").and_then(Value::as_u64).is_some()
+                || !hex64(payload.get("definition"))
+            {
+                return Err(());
+            }
+            Ok(())
+        }
+        ("mcp", "toml") => {
+            let text = payload.get("text").and_then(Value::as_str).ok_or(())?;
+            let table: toml::Table = text.parse().map_err(|_| ())?;
+            let only_mcp_servers = table.len() == 1 && table.contains_key("mcp_servers");
+            if payload.get("format").and_then(Value::as_u64) != Some(2)
+                || !only_mcp_servers
+                || !payload
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .is_some_and(|s| !s.is_empty())
+                || !payload.get("offset").and_then(Value::as_u64).is_some()
+                || !hex64(payload.get("after"))
+                || !hex64(payload.get("definition"))
+            {
+                return Err(());
+            }
+            Ok(())
+        }
         _ => Err(()),
     }
 }
@@ -191,11 +250,10 @@ fn manifest(
                 .ok_or_else(|| refuse("invalid helper record identifier"))
         })
         .transpose()?;
-    if let Some(core) = route
-        .as_ref()
-        .and_then(|route| crate::module_helpers::canonical_route(&route.provider, &route.helper))
-    {
-        if core.module() != module || !["hooks", "mcp"].contains(&module) {
+    if let Some(core) = route.as_ref().and_then(|route| {
+        crate::module_helpers::legacy_agent_module(&route.provider, &route.helper)
+    }) {
+        if core != module || !["hooks", "mcp"].contains(&module) {
             return Err(refuse("core helper module mismatch"));
         }
         if value["helperRestored"] != true {

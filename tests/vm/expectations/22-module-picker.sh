@@ -61,10 +61,10 @@ sleep 1
 expect_missing E-22-01 "the close X dismisses the module picker" "$(picker_text)" "Add module"
 
 open_picker right
-"$OVM" type skills
+"$OVM" type branches
 "$OVM" key ret
 sleep 2
-expect_true E-22-01 "keyboard selection adds Skills to the right Notes section" '[[ $("$OVM" ipc "$PLUGIN" blades | jq -r ".blades.right.slots[0].modules[1].module") == skills ]]'
+expect_true E-22-01 "keyboard selection adds Branches to the right Notes section" '[[ $("$OVM" ipc "$PLUGIN" blades | jq -r ".blades.right.slots[0].modules[1].module") == branches ]]'
 expect_out E-22-01 "adding a module preserves Notes" "jq -r '.blades.right.slots[0].modules[0].state.text | if type == \"string\" then . else .items[0].text end' $(printf '%q' "$layout_path")" "picker note preserved"
 "$OVM" shot module-picker-added-right >/dev/null
 
@@ -85,9 +85,9 @@ open_picker left
 "$OVM" shot module-picker-left-tabs >/dev/null
 expect_true E-22-01 "the left tab row keeps its + after the last tab" '((plus_x > 120))'
 expect_contains E-22-01 "the + after the left tabs opens the picker" "$(picker_text)" "Add module"
-"$OVM" type memory
+"$OVM" type welcome
 "$OVM" key ret
 sleep 2
-expect_true E-22-01 "picking from the left tab row adds the tab to that section" '[[ $("$OVM" ipc "$PLUGIN" blades | jq -c "[.blades.left.slots[0].modules[].module]") == "[\"files\",\"branches\",\"memory\"]" ]]'
+expect_true E-22-01 "picking from the left tab row adds the tab to that section" '[[ $("$OVM" ipc "$PLUGIN" blades | jq -c "[.blades.left.slots[0].modules[].module]") == "[\"files\",\"branches\",\"welcome\"]" ]]'
 
 summary

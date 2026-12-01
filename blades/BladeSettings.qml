@@ -720,10 +720,9 @@ Item {
           id: general
           readonly property bool animateShown: root.matches("general animate blades motion")
           readonly property bool monitorsShown: root.matches("general monitors screens display active primary all")
-          readonly property bool managementShown: root.matches("general manage agent files skills memory permissions")
           readonly property bool fontScaleShown: root.matches("general font size text scale typography percent")
           readonly property bool barShown: root.matches("general navbar bar below beside under full height layout")
-          readonly property bool shown: animateShown || monitorsShown || managementShown || fontScaleShown || barShown
+          readonly property bool shown: animateShown || monitorsShown || fontScaleShown || barShown
           width: parent.width
           spacing: Style.space(5)
           visible: shown

@@ -6,7 +6,7 @@ TestCase {
   name: "WelcomePlan"
 
   function test_core_and_offline_help_need_no_installer_or_network() {
-    compare(WelcomePlan.CORE.map(function(entry) { return entry.id }), ["files", "notes", "skills", "memory", "hooks", "mcp"])
+    compare(WelcomePlan.CORE.map(function(entry) { return entry.id }), ["files", "notes"])
     for (var topic of WelcomePlan.HELP) verify(topic.name.length > 0 && topic.text.length > 40)
     compare(WelcomePlan.LOCAL_CATALOG.version, 1)
     compare(WelcomePlan.LOCAL_CATALOG.entries.length, 0)

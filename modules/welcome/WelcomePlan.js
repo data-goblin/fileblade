@@ -2,21 +2,16 @@
 .import "../../lib/Definitions.js" as Definitions
 
 var HEADING = "Welcome to FileBlade"
-var BODY = "Browse files, keep notes, and inspect your agent files. These blades are included and work without a registry."
+var BODY = "Browse files and keep notes. These blades are included and work without a registry."
 var DISMISS = "Close Welcome"
 var STATES = ["", "dismissed", "installed"]
 var CORE = [
   { id: "files", name: "Files", description: "Browse and manage files" },
-  { id: "notes", name: "Notes", description: "Plain-text notebook" },
-  { id: "skills", name: "Skills", description: "Inspect agent skills" },
-  { id: "memory", name: "Memory", description: "Agent instruction files" },
-  { id: "hooks", name: "Hooks", description: "Configured event hooks" },
-  { id: "mcp", name: "MCP", description: "Configured MCP servers" }
+  { id: "notes", name: "Notes", description: "Plain-text notebook" }
 ]
 var HELP = [
   { name: "Find your way", text: "Open Files to browse a folder. Use the arrow keys or j/k to move, Enter to activate an entry, and Alt+Up to go to the parent folder. Press / to search or Ctrl+P to choose a location." },
   { name: "Arrange your blades", text: "Use + in a blade to add a module. Switch modules with their tabs. Welcome can be reopened from the same menu after you close it; closing Welcome does not remove Notes or other tabs." },
-  { name: "Inspect agent files", text: "Skills, Memory, Hooks and MCP show declarations from your folders. Browsing them does not run hooks or start servers. Changing Skills or Memory requires Manage agent files in General settings. Removed items have their own recovery bin." },
   { name: "Keep a note", text: "Open Notes to write plain text, add a tab or rename one. The notebook has a 64 KiB total limit. Check the save status before closing; opening a note does not send it to an agent." }
 ]
 var LOCAL_CATALOG = { version: 1, entries: [] }

@@ -2,6 +2,10 @@ This file was written by an agent.
 
 # FileBlade release notes
 
+## 0.3.7 (unreleased)
+
+- Removed the built-in Skills, Memory, Hooks, and MCP agent modules and the `fileblade usage` CLI commands; YAI now owns agent skills, memory, hooks, MCP, and plugins.
+
 ## 0.3.6
 
 - An open Trash view no longer lists the artifact bin over and over. Each listing set the bin's permissions to the mode they already had, the Trash view took that as a change and listed again, about six times a second (#44).

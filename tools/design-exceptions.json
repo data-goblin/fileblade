@@ -96,16 +96,6 @@
       "reason": "not a button; the straight-corner rule covers buttons for now"
     },
     {
-      "path": "modules/hooks/blades/Module.qml",
-      "binding": "radius: Math.min(Style.cornerRadius, Style.space(4))",
-      "reason": "not a button; the straight-corner rule covers buttons for now"
-    },
-    {
-      "path": "modules/mcp/blades/Module.qml",
-      "binding": "radius: Math.min(Style.cornerRadius, Style.space(4))",
-      "reason": "not a button; the straight-corner rule covers buttons for now"
-    },
-    {
       "path": "panes/FileActionsMenu.qml",
       "binding": "radius: width / 2",
       "reason": "round by design: a dot, knob or handle, not a corner"

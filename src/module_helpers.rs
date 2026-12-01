@@ -13,71 +13,21 @@ const OUTPUT_LIMIT: usize = 2 * 1024 * 1024;
 const ARGUMENT_BYTES: usize = 64 * 1024;
 const EXTENSION: &str = "data-goblin.fileblade/helper";
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum CoreRoute {
-    Skills,
-    Memory,
-    Hooks,
-    Mcp,
-}
-
-impl CoreRoute {
-    pub fn module(self) -> &'static str {
-        match self {
-            Self::Skills => "skills",
-            Self::Memory => "memory",
-            Self::Hooks => "hooks",
-            Self::Mcp => "mcp",
-        }
-    }
-
-    pub fn provider(self) -> &'static str {
-        match self {
-            Self::Skills => "fileblade.core.skills",
-            Self::Memory => "fileblade.core.memory",
-            Self::Hooks => "fileblade.core.hooks",
-            Self::Mcp => "fileblade.core.mcp",
-        }
-    }
-
-    fn permits(self, method: &str, write: bool) -> bool {
-        match (self, write) {
-            (_, false) => {
-                method == "list"
-                    || matches!(self, Self::Hooks | Self::Mcp) && method == "recovery-list"
-                    || matches!(self, Self::Skills | Self::Mcp)
-                        && matches!(method, "usage" | "usage-counts")
-                    || self == Self::Skills && method == "usage-day"
-            }
-            (Self::Skills | Self::Memory, true) => method == "apply",
-            (Self::Hooks | Self::Mcp, true) => {
-                matches!(
-                    method,
-                    "apply" | "prepare-remove" | "remove-prepared" | "restore" | "discard"
-                ) || self == Self::Hooks && method == "label"
-                    || self == Self::Mcp && method == "usage-forget"
-            }
-        }
-    }
-}
-
-pub fn canonical_route(provider_id: &str, helper_id: &str) -> Option<CoreRoute> {
+pub(crate) fn legacy_agent_module(provider_id: &str, helper_id: &str) -> Option<&'static str> {
     if helper_id != "inventory" {
         return None;
     }
     match provider_id {
         "fileblade.core.skills" | "data-goblin.fileblade-skills" | "kurt.agent-skills" => {
-            Some(CoreRoute::Skills)
+            Some("skills")
         }
         "fileblade.core.memory" | "data-goblin.fileblade-memory" | "kurt.agent-memory" => {
-            Some(CoreRoute::Memory)
+            Some("memory")
         }
         "fileblade.core.hooks" | "data-goblin.fileblade-hooks" | "kurt.agent-hooks" => {
-            Some(CoreRoute::Hooks)
+            Some("hooks")
         }
-        "fileblade.core.mcp" | "data-goblin.fileblade-mcp" | "kurt.agent-mcp" => {
-            Some(CoreRoute::Mcp)
-        }
+        "fileblade.core.mcp" | "data-goblin.fileblade-mcp" | "kurt.agent-mcp" => Some("mcp"),
         _ => None,
     }
 }
@@ -124,14 +74,9 @@ impl Route {
     }
 }
 
-enum Target {
-    Core(CoreRoute),
-    Program(PathBuf),
-}
-
 struct Declaration {
     root: PathBuf,
-    target: Target,
+    program: PathBuf,
     timeout: Duration,
 }
 
@@ -144,26 +89,7 @@ fn declaration(request: &Request<'_>) -> AppResult<Declaration> {
             "invalid provider, helper or method identifier",
         ));
     }
-    if let Some(core) = canonical_route(request.provider, request.helper) {
-        if request.provider == core.provider() && !request.directory.is_empty() {
-            return Err(AppError::invalid(
-                "core helpers do not accept a caller-supplied directory",
-            ));
-        }
-        if !core.permits(request.method, request.write) {
-            return Err(AppError::invalid(
-                "core helper method is not declared for this request kind",
-            ));
-        }
-        return Ok(Declaration {
-            root: crate::paths::app_root()?,
-            target: Target::Core(core),
-            timeout: Duration::from_secs(8),
-        });
-    }
-    if request.provider.starts_with("fileblade.core.")
-        || canonical_route(request.provider, "inventory").is_some()
-    {
+    if request.provider.starts_with("fileblade.core.") {
         return Err(AppError::invalid("unknown core helper route"));
     }
     let root = plugin_root(request.directory).map_err(AppError::invalid)?;
@@ -217,7 +143,7 @@ fn declaration(request: &Request<'_>) -> AppResult<Declaration> {
         .unwrap_or(8000);
     Ok(Declaration {
         root,
-        target: Target::Program(program),
+        program,
         timeout: Duration::from_millis(timeout),
     })
 }
@@ -267,24 +193,8 @@ pub fn run(request: &Request<'_>, cancelled: &AtomicBool) -> AppResult<Value> {
         return Err(AppError::invalid("helper input exceeds 64 KiB"));
     }
     let declared = declaration(request)?;
-    let program = match declared.target {
-        Target::Core(core) => {
-            if matches!(core, CoreRoute::Skills | CoreRoute::Memory) && request.write {
-                crate::preferences::require_agent_management()?
-            }
-            return crate::core_modules::dispatch(
-                core,
-                request,
-                &arguments,
-                &crate::core_modules::Context::new(declared.timeout, cancelled),
-            );
-        }
-        Target::Program(program) => {
-            crate::plugin_catalog::require_enabled(request.provider, &declared.root)?;
-            program
-        }
-    };
-    let mut command = CommandSpec::new(program)
+    crate::plugin_catalog::require_enabled(request.provider, &declared.root)?;
+    let mut command = CommandSpec::new(declared.program)
         .args([request.method])
         .args(&arguments)
         .cwd(declared.root)

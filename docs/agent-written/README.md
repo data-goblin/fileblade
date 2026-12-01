@@ -21,15 +21,6 @@ is maintained separately.
 - [Keybindings](keybindings.md): user configuration for pane navigation,
   folding, search and help
 - [Git status](git-status.md): status markers and repository summary preferences
-- [Agent usage history](agent-usage.md): how the Skills and MCP blades record
-  skill and MCP use, the private store, helper methods, the `fileblade usage`
-  CLI and known limits
-- [Skills usage counting](skills/usage-counting.md): what counts as a skill use,
-  the 2026-09-17 audit, the refresh policy, the heatmap tooltip and day filter
-- [MCP usage counting](mcp/usage-counting.md): what counts as an MCP call and how
-  servers are matched
-- [Hooks module](hooks/README.md): what the Hooks blade reads and changes; nothing is counted
-- [Memory module](memory/README.md): what the Memory blade reads; nothing is counted
 - [Extensions](../../EXTENSIONS.md): the public contract for blade modules and
   other FileBlade extension points, including image galleries, file-menu actions
   and showing a module's own item in Properties

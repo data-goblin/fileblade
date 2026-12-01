@@ -125,7 +125,7 @@ else
   summary
 fi
 expect_missing E-29-02 "Welcome has no install offer" "$(screen_text)" "Install agent extensions"
-expect_true E-29-02 "all four agent blades are core modules" 'status | jq -e '\''.bladeModules | contains(["skills","memory","hooks","mcp"])'\'''
+expect_true E-29-02 "Files and Notes are core modules and agent blades are absent" 'status | jq -e '\''(.bladeModules | contains(["files","notes"])) and ((.bladeModules - ["skills","memory","hooks","mcp"]) == .bladeModules)'\'''
 expect_true E-29-02 "legacy install IPC reports built-in" '[[ $("$OVM" ipc "$PLUGIN.control" welcomeInstall) == built-in ]]'
 expect E-29-02 "no installer is running" welcomeInstalling false
 

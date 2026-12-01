@@ -9,7 +9,7 @@ TestCase {
   height: 800
   QtObject {
     id: mockRegistry
-    function module(id) { return ["files", "notes", "skills", "memory", "hooks", "mcp"].indexOf(id) >= 0 ? {glyph: "", iconUrl: ""} : null }
+    function module(id) { return ["files", "notes"].indexOf(id) >= 0 ? {glyph: "", iconUrl: ""} : null }
   }
   QtObject {
     id: host
@@ -45,11 +45,11 @@ TestCase {
   }
 
   function test_core_buttons_reuse_existing_modules() {
-    verify(view.openModule("skills"))
-    verify(view.openModule("skills"))
+    verify(view.openModule("notes"))
+    verify(view.openModule("notes"))
     compare(host.additions, 1)
     compare(host.opened, "left")
-    compare(host.focused, "skills")
+    compare(host.focused, "notes")
     verify(!view.openModule("unknown"))
     compare(host.additions, 1)
     view.dismiss()

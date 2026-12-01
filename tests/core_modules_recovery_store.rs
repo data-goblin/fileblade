@@ -16,17 +16,14 @@ fn store_at(root: &Path) -> (RecoveryStore, PathBuf) {
 }
 
 fn baseline_record() -> Value {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/python-baseline");
-    let manifest: Value =
-        serde_json::from_slice(&fs::read(root.join("manifest.json")).unwrap()).unwrap();
-    let sandbox = manifest["root"].as_str().unwrap().to_string();
-    let text = fs::read_to_string(root.join("hooks/recovery-record.json")).unwrap();
-    serde_json::from_str(
-        &text
-            .replace("{ROOT}", &sandbox)
-            .replace("\"{CREATED_AT}\"", "1758132000"),
-    )
-    .unwrap()
+    json!({
+        "formatVersion": 1,
+        "createdAt": 1758132000,
+        "transactionId": TRANSACTION,
+        "definitionId": "fixture-definition",
+        "context": { "scope": "project" },
+        "payload": { "kind": "fixture", "name": "entry" }
+    })
 }
 
 #[test]

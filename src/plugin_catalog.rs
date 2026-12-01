@@ -37,7 +37,7 @@ pub(crate) fn legacy_activation(config_root: &std::path::Path) -> Result<Vec<Str
         .filter(|(id, enabled)| {
             *enabled
                 && (id == CORE_ID
-                    || crate::module_helpers::canonical_route(id, "inventory").is_some()
+                    || crate::module_helpers::legacy_agent_module(id, "inventory").is_some()
                         && !id.starts_with("fileblade.core."))
         })
         .map(|(id, _)| id)
@@ -66,7 +66,7 @@ pub(crate) fn legacy_activation(config_root: &std::path::Path) -> Result<Vec<Str
         if shell.listed.iter().any(|id| {
             shell.enabled(id)
                 && (id == CORE_ID
-                    || crate::module_helpers::canonical_route(id, "inventory").is_some()
+                    || crate::module_helpers::legacy_agent_module(id, "inventory").is_some()
                         && !id.starts_with("fileblade.core."))
         }) {
             return Err("legacy CLI and shell activation evidence disagree".into());

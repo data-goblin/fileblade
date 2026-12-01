@@ -172,16 +172,7 @@ pub fn restore_with_helper(
 }
 
 fn same_recovery_route(left: &Route, right: &Route) -> bool {
-    if left.provider == right.provider && left.helper == right.helper {
-        return true;
-    }
-    match (
-        module_helpers::canonical_route(&left.provider, &left.helper),
-        module_helpers::canonical_route(&right.provider, &right.helper),
-    ) {
-        (Some(left), Some(right)) => left == right,
-        _ => false,
-    }
+    left.provider == right.provider && left.helper == right.helper
 }
 
 pub(super) fn restore_payload(

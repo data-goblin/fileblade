@@ -41,18 +41,10 @@ QtObject {
   }
 
   function builtinRows() {
-    var rows = Array.isArray(builtinProviders) ? builtinProviders.slice(0, 4) : []
-    return rows.filter(function(row) {
-      return row && ["fileblade.core.skills", "fileblade.core.memory", "fileblade.core.hooks", "fileblade.core.mcp"].indexOf(row.id) >= 0
-        && row.dir && row.entry === "Provider.qml"
-    })
+    return []
   }
 
   function absorbedProvider(id, builtins) {
-    for (var i = 0; i < builtins.length; i++) {
-      var module = builtins[i].id.slice("fileblade.core.".length)
-      if (id === "data-goblin.fileblade-" + module || id === "kurt.agent-" + module) return true
-    }
     return false
   }
 

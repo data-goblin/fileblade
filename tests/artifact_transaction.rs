@@ -335,60 +335,6 @@ fn a_live_transaction_cannot_be_purged_or_pruned_and_cancellation_keeps_recovery
 }
 
 #[test]
-fn historical_mcp_aliases_reach_the_in_process_core_and_keep_saved_evidence() {
-    for provider in [
-        "data-goblin.fileblade-mcp".to_string(),
-        "kurt.agent-mcp".to_string(),
-    ] {
-        let f = Fixture::new();
-        let (id, path, saved) = f.historical_record("mcp", &provider, "inventory");
-        f.mode("restore-after");
-        let refused = f.restore_route("mcp", &id, "fileblade.core.mcp", "inventory");
-        assert_eq!(refused["ok"], false, "{refused}");
-        assert!(
-            refused["message"]
-                .as_str()
-                .unwrap()
-                .contains("no prepared recovery record matches this payload"),
-            "{refused}"
-        );
-        assert!(
-            !f.root.path().join("source").exists(),
-            "the retired mcp helper must not run"
-        );
-        let retained: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-        assert_eq!(retained, saved);
-    }
-}
-
-#[test]
-fn historical_hooks_aliases_reach_the_in_process_core_and_keep_saved_evidence() {
-    for provider in [
-        "data-goblin.fileblade-hooks".to_string(),
-        "kurt.agent-hooks".to_string(),
-    ] {
-        let f = Fixture::new();
-        let (id, path, saved) = f.historical_record("hooks", &provider, "inventory");
-        f.mode("restore-after");
-        let refused = f.restore_route("hooks", &id, "fileblade.core.hooks", "inventory");
-        assert_eq!(refused["ok"], false, "{refused}");
-        assert!(
-            refused["message"]
-                .as_str()
-                .unwrap()
-                .contains("no prepared recovery record matches this payload"),
-            "{refused}"
-        );
-        assert!(
-            !f.root.path().join("source").exists(),
-            "the retired hooks helper must not run"
-        );
-        let retained: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-        assert_eq!(retained, saved);
-    }
-}
-
-#[test]
 fn unrelated_or_unknown_recovery_routes_refuse_before_changing_saved_evidence() {
     for (saved_provider, saved_helper, requested_provider, requested_helper) in [
         (

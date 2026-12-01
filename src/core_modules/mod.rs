@@ -2,19 +2,15 @@ pub mod canonical;
 pub mod emit;
 pub mod frontmatter;
 pub mod glob;
-pub mod hooks;
-pub mod mcp;
-pub mod memory;
 pub mod metrics;
 pub mod path;
 pub mod recovery_store;
-pub mod skills;
 pub mod snapshot;
 pub mod text;
 pub mod usage;
 pub mod watch;
 
-use crate::module_helpers::{CoreRoute, Request};
+use crate::module_helpers::Request;
 use crate::{AppError, AppResult};
 use serde_json::Value;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -51,31 +47,5 @@ impl<'a> Context<'a> {
             return Err(AppError::command("helper exceeded its time budget"));
         }
         Ok(())
-    }
-}
-
-pub fn registered(route: CoreRoute, method: &str) -> Option<CoreHandler> {
-    match route {
-        CoreRoute::Skills => skills::handler(method),
-        CoreRoute::Memory => memory::handler(method),
-        CoreRoute::Hooks => hooks::handler(method),
-        CoreRoute::Mcp => mcp::handler(method),
-    }
-}
-
-pub fn dispatch(
-    route: CoreRoute,
-    request: &Request<'_>,
-    arguments: &[String],
-    context: &Context<'_>,
-) -> AppResult<Value> {
-    let handler = registered(route, request.method).ok_or_else(|| {
-        AppError::invalid("core helper method is not declared for this request kind")
-    })?;
-    let document = handler(request, arguments, context)?;
-    if document.is_object() {
-        Ok(document)
-    } else {
-        Err(AppError::command("helper response must be a JSON object"))
     }
 }

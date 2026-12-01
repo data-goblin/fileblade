@@ -29,45 +29,14 @@ rescanning removes its contributions. Extensions execute as the desktop user;
 review the source before registering one.
 
 Native extensions open in blades. Goblin Images is an external gallery
-extension; Skills, Memory, Hooks and MCP are built into FileBlade.
+extension; agent skills, memory, hooks, and MCP live in YAI rather than
+FileBlade.
 
-## Built-ins and legacy aliases
-
-Skills, Memory, Hooks and MCP ship under `modules/` and are implemented in the
-backend under `src/core_modules/`. They do not require companion checkouts, an enabled Omarchy
-service or a registry connection. Their module IDs are `skills`, `memory`,
-`hooks` and `mcp`; their shared provider IDs are `fileblade.core.<module>`.
-Providers load inventory on attachment and share it across attached views.
-
-The exact old module IDs `data-goblin.fileblade-<module>/<module>` and
-`kurt.agent-<module>/<module>` resolve to those four built-in IDs. Slot state,
-tab order and selection are retained, and singleton lookup uses the canonical
-ID. These aliases do not apply to other extensions. Goblins remains a separate
-extension with module ID `kurt.goblin-images/goblin-images`, its own provider,
-settings and enabled lifecycle.
-
-When restored aliases collide, one singleton remains across both edges. An
-occurrence active in its saved slot wins; ties use left edge before right,
-then slot and tab order. The surviving active tab stays selected; if removed,
-selection moves to the next surviving tab, or the previous one. Removed tabs
-are retained in `blades.singletonRecovery` inside `blades.json`, with their
-original tab document, canonical module ID and saved location. Each record
-has `version: 1`; its `tab.state` contains the displaced settings for recovery.
-These records survive save/reload. If including them exceeds the layout byte
-limit, saving is refused and the original disk document remains intact.
-
-Core helper requests use `inventory`, no external provider directory and a
-fixed method declaration. They are answered inside the backend process: no helper
-executable is resolved and no interpreter is spawned. Supplying a directory for
-a core provider is refused. Historical companion recovery routes retain their original evidence
-but execute the bundled helper; a retired checkout is never used for recovery.
-Skills and Memory writes still require Manage agent files. Browsing hooks and
-MCP declarations executes no configured hook or server.
+## Built-in modules and external providers
 
 External providers keep their manifest declarations, directory validation,
-activation checks and shared lifecycle. `module_helpers::canonical_route`
-identifies only the four core inventory routes and their exact historical
-provider IDs; unrelated routes remain distinct.
+activation checks and shared lifecycle. `fileblade.core.*` helper routes are
+reserved and refused.
 
 The reasoning and ownership boundaries behind this contract live in
 [`docs/agent-written/design.md`](docs/agent-written/design.md).
