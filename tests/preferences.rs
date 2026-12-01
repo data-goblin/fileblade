@@ -64,14 +64,6 @@ fn fresh_and_existing_installs_need_an_answer_and_every_offered_answer_persists(
             fs::metadata(path).unwrap().permissions().mode() & 0o777,
             0o600
         );
-        assert_eq!(
-            fixture.run(&["preferences-set", "--agent-management", "true"])["settings"]["trashRetentionDays"],
-            days
-        );
-        assert_eq!(
-            fixture.run(&["preferences-set", "--trash-retention-days", "0"])["settings"]["agentManagement"],
-            true
-        );
     }
 }
 

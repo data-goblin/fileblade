@@ -1,11 +1,6 @@
 use super::*;
 
 pub fn put(module: &str, raw_item: &str, cancelled: &AtomicBool) -> Value {
-    if matches!(module, "skills" | "memory")
-        && let Err(error) = crate::preferences::require_agent_management()
-    {
-        return refusal(error.to_string(), "");
-    }
     let _lease = match mutation_lease() {
         Ok(lease) => lease,
         Err(error) => return refusal(error, ""),

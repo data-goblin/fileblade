@@ -116,7 +116,6 @@ Item {
     onFileChanged: { reload(); preferencesController.refreshSoon() }
   }
   property alias preferences: preferencesController
-  readonly property bool agentManagementEnabled: preferencesController.agentManagement
   readonly property alias keybindings: keybindings
   WelcomeController { id: welcomeController; service: service }
   readonly property alias welcome: welcomeController

@@ -744,7 +744,7 @@ fn second_authority_and_native_direct_mutations_fail_before_writing() {
             "--name",
             "forbidden",
         ],
-        vec!["_backend", "preferences-set", "--agent-management", "true"],
+        vec!["_backend", "preferences-set", "--trash-retention-days", "7"],
         vec!["list", "--from", target.to_str().unwrap()],
         vec!["_backend", "dim-windows", "--state", "off"],
         vec!["_companion-mutate"],
@@ -1405,15 +1405,7 @@ fn public_preferences_use_the_resident_authority_and_fail_closed_without_it() {
     let _serial = TEST_LOCK.lock().unwrap_or_else(|error| error.into_inner());
     let mut resident = Resident::start();
     for arguments in [
-        vec![
-            "preferences",
-            "--trash-retention-days",
-            "0",
-            "--agent-management",
-            "false",
-            "-o",
-            "json",
-        ],
+        vec!["preferences", "--trash-retention-days", "0", "-o", "json"],
         vec!["preferences", "-o", "json"],
     ] {
         let output = isolated_command(resident.temporary.path(), &resident.root)
@@ -1428,7 +1420,6 @@ fn public_preferences_use_the_resident_authority_and_fail_closed_without_it() {
         let response: Value = serde_json::from_slice(&output.stdout).unwrap();
         assert_eq!(response["ok"], true);
         assert_eq!(response["settings"]["trashRetentionDays"], 0);
-        assert_eq!(response["settings"]["agentManagement"], false);
     }
     let path = resident
         .temporary
@@ -1438,7 +1429,7 @@ fn public_preferences_use_the_resident_authority_and_fail_closed_without_it() {
     resident.child.kill().unwrap();
     resident.child.wait().unwrap();
     let output = isolated_command(resident.temporary.path(), &resident.root)
-        .args(["preferences", "--agent-management", "true", "-o", "json"])
+        .args(["preferences", "--trash-retention-days", "7", "-o", "json"])
         .output()
         .unwrap();
     assert!(!output.status.success());

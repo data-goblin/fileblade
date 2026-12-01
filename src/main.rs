@@ -34,8 +34,7 @@ fn execute(command: RootCommand, output: Arc<Output>) -> AppResult<()> {
     }
     if fileblade::lease::selected_root()?.is_some() {
         if let RootCommand::Preferences(changes) = &command {
-            let changing =
-                changes.trash_retention_days.is_some() || changes.agent_management.is_some();
+            let changing = changes.trash_retention_days.is_some();
             let mut arguments = vec![
                 if changing {
                     "preferences-set"
@@ -46,9 +45,6 @@ fn execute(command: RootCommand, output: Arc<Output>) -> AppResult<()> {
             ];
             if let Some(days) = changes.trash_retention_days {
                 arguments.extend(["--trash-retention-days".into(), days.to_string().into()]);
-            }
-            if let Some(enabled) = changes.agent_management {
-                arguments.extend(["--agent-management".into(), enabled.to_string().into()]);
             }
             return if fileblade::native::run_backend(arguments, output)? {
                 Ok(())

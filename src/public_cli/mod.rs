@@ -255,12 +255,11 @@ fn run_command(command: RootCommand) -> AppResult<PublicResult> {
             "internal command routed through the public CLI",
         )),
         RootCommand::Preferences(changes) => {
-            let settings =
-                if changes.trash_retention_days.is_some() || changes.agent_management.is_some() {
-                    crate::preferences::change(&changes)?
-                } else {
-                    crate::preferences::read()?
-                };
+            let settings = if changes.trash_retention_days.is_some() {
+                crate::preferences::change(&changes)?
+            } else {
+                crate::preferences::read()?
+            };
             Ok(PublicResult::one(json!({"ok":true,"settings":settings})))
         }
         RootCommand::Status => json_ipc("status", &[]),

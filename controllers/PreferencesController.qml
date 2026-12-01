@@ -15,7 +15,6 @@ Item {
   readonly property bool trashAnswered: ready && typeof settings.trashRetentionDays === "number"
   readonly property int trashRetentionDays: trashAnswered ? settings.trashRetentionDays : 0
   readonly property bool trashCleanupConsent: trashAnswered && trashRetentionDays > 0
-  readonly property bool agentManagement: ready && settings.agentManagement === true
 
   function showPendingConsent() {
     if (!ready || trashAnswered || !service.bladeHost || !service.bladeHost.layoutReady) return
@@ -78,10 +77,6 @@ Item {
   function setTrashRetentionDays(days, consent) {
     if (!isFinite(Number(days)) || days < 0 || days > 3650 || (days > 0 && consent !== true)) return false
     return change(["--trash-retention-days", String(Math.round(days))])
-  }
-
-  function setAgentManagement(enabled) {
-    return change(["--agent-management", enabled ? "true" : "false"])
   }
 
   function refreshSoon() { debounce.restart() }

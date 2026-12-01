@@ -155,11 +155,6 @@ pub fn restore_with_helper(
     raw_route: Option<&str>,
     cancelled: &AtomicBool,
 ) -> Value {
-    if matches!(module, "skills" | "memory")
-        && let Err(error) = crate::preferences::require_agent_management()
-    {
-        return refusal(error.to_string(), "");
-    }
     let helper = match raw_route.map(parse_route).transpose() {
         Ok(helper) => helper,
         Err(error) => return refusal(error, ""),

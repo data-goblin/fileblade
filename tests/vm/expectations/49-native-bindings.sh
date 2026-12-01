@@ -6,10 +6,10 @@ require_guest
 launcher=/home/omarchy/.local/bin/fileblade
 role=$(guest "$launcher native roles status --json" | jq -r .roles.bindings.enabled)
 [[ $role == false ]] || { printf '%s\n' 'Use a disposable guest with the bindings role disabled' >&2; exit 1; }
-result=$(guest "$launcher preferences --trash-retention-days 0 --agent-management false -o json")
+result=$(guest "$launcher preferences --trash-retention-days 0 -o json")
 expect_true E-40-21 "native preferences save through the authority" "[[ \$(jq -r .settings.trashRetentionDays <<<\"\$result\") == 0 ]]"
 result=$(guest "$launcher preferences -o json")
-expect_true E-40-21 "native preferences read the saved value" "[[ \$(jq -r .settings.agentManagement <<<\"\$result\") == false ]]"
+expect_true E-40-21 "native preferences read the saved value" "[[ \$(jq -r .settings.trashRetentionDays <<<\"\$result\") == 0 ]]"
 "$OVM" restart >/dev/null
 guest "$launcher blade set left files" >/dev/null
 guest "$launcher blade set right notes" >/dev/null

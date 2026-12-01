@@ -57,52 +57,36 @@ fn binding_metadata_updates_preserve_unknown_fields_and_refuse_newer_schemas() {
 
 #[test]
 fn preference_writes_keep_untouched_choices_absent_and_explicit_defaults_present() {
-    for (option, value, untouched, fallback) in [
-        (
-            "--trash-retention-days",
-            "7",
-            "agentManagement",
-            json!(true),
-        ),
-        (
-            "--agent-management",
-            "true",
-            "trashRetentionDays",
-            Value::Null,
-        ),
-        (
-            "--agent-management",
-            "false",
-            "trashRetentionDays",
-            Value::Null,
-        ),
-    ] {
-        let root = tempfile::tempdir().unwrap();
-        let path = root.path().join("config/omarchy/fileblade/settings.json");
-        let initial = response(root.path(), &["preferences-read"]);
-        assert_eq!(initial["settings"][untouched], fallback);
-        assert!(!path.exists());
-        let changed = response(root.path(), &["preferences-set", option, value]);
-        assert_eq!(changed["ok"], true, "{changed}");
-        assert_eq!(changed["settings"][untouched], fallback);
-        let saved: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-        assert!(saved.get(untouched).is_none(), "{saved}");
-        let before = fs::read(&path).unwrap();
-        let reread = response(root.path(), &["preferences-read"]);
-        assert_eq!(reread["settings"], changed["settings"]);
-        assert_eq!(fs::read(&path).unwrap(), before);
-        let original = json!({"version":1,"filebladeVersion":"999.0.0",
-            "agentManagement":false,"trashRetentionDays":null,
-            "future":{"ordered":[null,false,42]},"dropWheel":{"actions":{}}});
-        fs::write(&path, serde_json::to_vec(&original).unwrap()).unwrap();
-        let changed = response(root.path(), &["preferences-set", option, value]);
-        assert_eq!(changed["ok"], true, "{changed}");
-        let saved: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-        for key in [untouched, "future", "dropWheel", "version"] {
-            assert_eq!(saved[key], original[key]);
-        }
-        assert_eq!(saved["filebladeVersion"], env!("CARGO_PKG_VERSION"));
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("config/omarchy/fileblade/settings.json");
+    let initial = response(root.path(), &["preferences-read"]);
+    assert_eq!(initial["settings"]["trashRetentionDays"], Value::Null);
+    assert!(!path.exists());
+    let changed = response(
+        root.path(),
+        &["preferences-set", "--trash-retention-days", "7"],
+    );
+    assert_eq!(changed["ok"], true, "{changed}");
+    assert_eq!(changed["settings"]["trashRetentionDays"], json!(7));
+    let before = fs::read(&path).unwrap();
+    let reread = response(root.path(), &["preferences-read"]);
+    assert_eq!(reread["settings"], changed["settings"]);
+    assert_eq!(fs::read(&path).unwrap(), before);
+    let original = json!({"version":1,"filebladeVersion":"999.0.0",
+        "trashRetentionDays":null,
+        "future":{"ordered":[null,false,42]},"dropWheel":{"actions":{}}});
+    fs::write(&path, serde_json::to_vec(&original).unwrap()).unwrap();
+    let changed = response(
+        root.path(),
+        &["preferences-set", "--trash-retention-days", "7"],
+    );
+    assert_eq!(changed["ok"], true, "{changed}");
+    let saved: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    for key in ["future", "dropWheel", "version"] {
+        assert_eq!(saved[key], original[key]);
     }
+    assert_eq!(saved["trashRetentionDays"], json!(7));
+    assert_eq!(saved["filebladeVersion"], env!("CARGO_PKG_VERSION"));
 }
 
 #[test]
@@ -111,8 +95,8 @@ fn unsupported_or_oversized_preferences_remain_recoverable() {
     let path = root.path().join("config/omarchy/fileblade/settings.json");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     for bytes in [
-        br#"{"version":2,"agentManagement":true,"future":[42]}"#.to_vec(),
-        br#"{"version":1,"agentManagement":"yes"}"#.to_vec(),
+        br#"{"version":2,"trashRetentionDays":0,"future":[42]}"#.to_vec(),
+        br#"{"version":1,"trashRetentionDays":"yes"}"#.to_vec(),
         b"{malformed".to_vec(),
         serde_json::to_vec(&json!({"version":1,"future":vec![0; 12000]})).unwrap(),
     ] {
@@ -120,7 +104,7 @@ fn unsupported_or_oversized_preferences_remain_recoverable() {
         fs::write(&path, &bytes).unwrap();
         let output = backend(
             root.path(),
-            &["preferences-set", "--agent-management", "true"],
+            &["preferences-set", "--trash-retention-days", "7"],
         );
         assert!(
             !output.status.success()
